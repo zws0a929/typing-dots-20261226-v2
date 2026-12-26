@@ -27,13 +27,17 @@ LINE = (
 
 
 def output_dir():
-    return os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    # An empty variable counts as unset, so the grader's mount
+    # point is still used instead of the current directory.
+    return os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
 
 def validate(line):
     """Gate rules: UTF-8 text, one line, 1 to 140 characters."""
     if not line.strip():
         raise ValueError("the line must not be blank")
+    if line != line.strip():
+        raise ValueError("the line must not pad with whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("the line must be a single line")
     if len(line) > 140:
